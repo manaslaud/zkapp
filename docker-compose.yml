@@ -1,0 +1,47 @@
+
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: zkp_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: zkadmin
+      POSTGRES_PASSWORD: zkpass
+      POSTGRES_DB: zkdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - zk_network
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: zkp_backend
+    restart: always
+    depends_on:
+      - postgres
+    environment:
+      - DB_USER=zkadmin
+      - DB_PASS=zkpass
+      - DB_NAME=zkdb
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_SSL=false
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./apps/backend:/app
+    working_dir: /app
+    command: npm run dev
+    networks:
+      - zk_network
+
+volumes:
+  postgres_data:
+
+networks:
+  zk_network:
